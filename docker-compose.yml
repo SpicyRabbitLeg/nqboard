@@ -144,6 +144,19 @@ services:
     image: nqboard-device-biz
     networks:
       - spring_cloud_default
+  nqboard-factor-biz:
+    build:
+      context: ./nqboard-factor/nqboard-factor-biz
+    restart: always
+    environment:
+      NACOS_HOST: nqboard-register
+    mem_limit: 1g
+    mem_reservation: 512m
+    container_name: nqboard-factor-biz
+    hostname: nqboard-factor-biz
+    image: nqboard-factor-biz
+    networks:
+      - spring_cloud_default
   nqboard-auth:
     build:
       context: ./nqboard-auth
