@@ -7,7 +7,7 @@
 
 ## 项目概述
 
-NQBoard 是基于 **Spring Cloud Alibaba / Spring Boot 3** 的企业级快速开发平台（衍生自 pig4cloud 架构），同时支持**微服务**与**单体**两种部署形态，落地了 Spring Authorization Server（OAuth2.0，多种授权模式）、Flowable 工作流、IoT 设备管理、量化（quanta）等业务域。
+NQBoard 是基于 **Spring Cloud Alibaba / Spring Boot 3** 的企业级快速开发平台（衍生自 pig4cloud 架构），同时支持**微服务**与**单体**两种部署形态，落地了 Spring Authorization Server（OAuth2.0，多种授权模式）、Flowable 工作流、IoT 设备管理、专家抽取与因子管理等业务域。
 
 | 技术             | 版本          | 技术                | 版本          |
 |------------------|---------------|---------------------|---------------|
@@ -42,22 +42,25 @@ nqboard
 ├── nqboard-workflow   工作流（Flowable 封装，流程定义/实例/任务/监听/表达式）
 │    ├── nqboard-workflow-api
 │    └── nqboard-workflow-biz
-├── nqboard-quanta     量化交易模块（新骨架，尚未实现业务）[6007]
-│    ├── nqboard-quanta-api
-│    └── nqboard-quanta-biz
+├── nqboard-export     专家抽取模块 [6008]
+│    ├── nqboard-export-api
+│    └── nqboard-export-biz
+├── nqboard-factor     因子管理模块 [6009]
+│    ├── nqboard-factor-api
+│    └── nqboard-factor-biz
 └── nqboard-visual     运维可视化
      ├── nqboard-visual-monitor   服务监控
      ├── nqboard-visual-codegen   图形化代码生成
      └── nqboard-visual-quartz    定时任务管理台
 ```
 
-> 网关路由约定：`/auth/**`→auth、`/admin/**`→upms、`/device/**`→device、`/quanta/**`→quanta、`/gen/**`→codegen、`/job/**`→quartz。
+> 网关路由约定：`/auth/**`→auth、`/admin/**`→upms、`/device/**`→device、`/gen/**`→codegen、`/job/**`→quartz。
 
 ---
 
 ## 框架层包结构
 
-每个业务域（如 device、upms、workflow、quanta）遵循 **api / biz 双层**拆分，包路径为 `com.mx.<域>`（quanta 为 `com.mx.nqboard.quanta`）。
+每个业务域（如 device、upms、workflow、export、factor）遵循 **api / biz 双层**拆分，包路径按各模块现有命名约定组织。
 
 ```lua
 <模块>-api        # 供其他服务引用的公共契约
@@ -186,12 +189,12 @@ public Page<XxxEntity> pageXxx(Page<XxxEntity> page, XxxEntity query) {
 每个 `-api` 模块新增 `@FeignClient` 接口后，**必须同步在以下 spring imports 注册文件中登记该类全限定名**，否则该 Feign 客户端不会被 `@EnableNqBoardFeignClients` / Spring Cloud OpenFeign 自动加载，调用时报找不到 bean：
 
 ```
-nqboard-<域>-api/src/main/resources/META-INF.spring/org.springframework.cloud.openfeign.FeignClient.imports
+nqboard-<域>-api/src/main/resources/META-INF/spring/org.springframework.cloud.openfeign.FeignClient.imports
 ```
 
 示例（一行一个 FQCN）：
 ```
-com.mx.nqboard.quanta.api.feign.RemoteStockBasicService
+com.mx.nqboard.device.api.feign.RemoteDeviceService
 ```
 
 - **自查标准**：每新增一个 `RemoteXxxService`，就检查上述 imports 文件是否已追加其全限定名；遗漏即视为缺陷。
@@ -246,8 +249,8 @@ mvn -q clean install -DskipTests
 # 仅编译指定模块及其依赖
 mvn clean install -pl nqboard-common/nqboard-common-bom -am -DskipTests
 
-# 构建并启动某个微服务（示例：quanta）
-mvn spring-boot:run -pl nqboard-quanta/nqboard-quanta-biz -am
+# 构建并启动某个微服务（示例：device）
+mvn spring-boot:run -pl nqboard-device/nqboard-device-biz -am
 
 # 测试
 mvn test
@@ -280,7 +283,7 @@ mvn package -DskipTests -Ddocker.image.prefix=<image-prefix>
 - **AI/Copilot 一律不得自动执行 `git add / git commit / git push`。**
 - 所有变更由开发者本人审阅后手动提交；需要机器人辅助时，必须显式征得用户同意并说明将执行的 git 命令。
 - 提交信息格式（与现有仓库风格保持一致，二选一）：
-    - 常规：`<type>(<scope>): <描述>`，如 `<feat>(qyabta): 新增量化模块`
+    - 常规：`<type>(<scope>): <描述>`，如 `<feat>(device): 新增设备功能`
     - 或中文：`类型：<类型> 描述：<描述>`
 
 ### 基本规范
@@ -299,6 +302,6 @@ mvn package -DskipTests -Ddocker.image.prefix=<image-prefix>
 
 ### 计划模式约束（先规划后编码）
 
-- 涉及多文件、多模块或复杂流程（尤其是 quanta 的 FlowService 编排）时，**先给出实现规划（涉及文件、改动点、顺序、风险），经确认后再落代码**，避免破坏既有架构约定。
+- 涉及多文件、多模块或复杂流程时，**先给出实现规划（涉及文件、改动点、顺序、风险），经确认后再落代码**，避免破坏既有架构约定。
 
 ---
