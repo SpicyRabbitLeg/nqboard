@@ -65,6 +65,8 @@
 	<logger name="com.mx.nqboard.device.mapper" level="DEBUG"/>
 	<logger name="com.mx.nqboard.export.mapper" level="DEBUG"/>
 	<logger name="com.mx.nqboard.workflow.mapper" level="DEBUG"/>
+	<logger name="com.mx.nqboard.daemon.quartz.mapper" level="DEBUG"/>
+	<logger name="com.mx.nqboard.codegen.mapper" level="DEBUG"/>
 
     <!-- Level: FATAL 0  ERROR 3  WARN 4  INFO 6  DEBUG 7 -->
     <root level="INFO">
