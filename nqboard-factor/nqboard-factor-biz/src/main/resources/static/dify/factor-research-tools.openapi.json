@@ -1,0 +1,512 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "NQBoard A 股研究只读工具",
+    "version": "1.0.0",
+    "description": "用于独立研究 Agent 的公开行情和归档证据查询。"
+  },
+  "servers": [
+    {
+      "url": "https://factor.example.com/factor",
+      "description": "替换成 Dify 可以访问的 factor 路由前缀。"
+    }
+  ],
+  "security": [
+    {
+      "ResearchKey": []
+    }
+  ],
+  "paths": {
+    "/research-tools/daily": {
+      "get": {
+        "operationId": "query_factor_daily",
+        "summary": "已闭合日线",
+        "description": "查询价格、前收和量额。volumeShares 为股，amountYuan 为元。股票价格使用未复权行情；previousClose 按供应商口径。",
+        "parameters": [
+          {
+            "name": "symbol",
+            "in": "query",
+            "required": true,
+            "description": "证券代码，例如 600000.SH。查上证综指用 000001.SH 并指定 INDEX。",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "asset",
+            "in": "query",
+            "required": false,
+            "description": "资产类型。指数请明确指定 INDEX。",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "STOCK",
+                "INDEX"
+              ],
+              "default": "STOCK"
+            }
+          },
+          {
+            "name": "startDate",
+            "in": "query",
+            "required": false,
+            "description": "起始日期含当天，缺省为结束日前 6 天。",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "required": false,
+            "description": "结束日期含当天，缺省为北京时间今天。最多 31 个自然日。",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询结果。成功调用也可能没有数据，请检查 data.status 和 data.reason。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "description": "NQBoard 状态码，0 表示调用成功。"
+                    },
+                    "msg": {
+                      "type": "string",
+                      "description": "调用状态说明。"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "OK",
+                            "PARTIAL",
+                            "NO_DATA",
+                            "SOURCE_ERROR",
+                            "INVALID_RANGE"
+                          ],
+                          "description": "查询结果状态。"
+                        },
+                        "source": {
+                          "type": "string",
+                          "description": "实际查询的数据来源。"
+                        },
+                        "queriedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "工具查询时刻，含时区。"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": true
+                          },
+                          "description": "按工具返回可引用的行情、选股或公告记录。"
+                        },
+                        "truncated": {
+                          "type": "boolean",
+                          "description": "返回记录是否达到上限。"
+                        },
+                        "reason": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "缺数据、数据时效或来源异常说明。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "研究工具凭据缺失或错误。"
+          },
+          "404": {
+            "description": "研究工具未开启。"
+          }
+        }
+      }
+    },
+    "/research-tools/minutes": {
+      "get": {
+        "operationId": "query_factor_minutes",
+        "summary": "单日闭合分钟",
+        "description": "查闭合一分钟行情，剔除开盘竞价和午休。volumeShares 为股，amountYuan 为元。出现本地归档回退时查看实际范围和 reason。",
+        "parameters": [
+          {
+            "name": "symbol",
+            "in": "query",
+            "required": true,
+            "description": "证券代码，例如 600000.SH。查上证综指用 000001.SH 并指定 INDEX。",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "asset",
+            "in": "query",
+            "required": false,
+            "description": "资产类型。指数请明确指定 INDEX。",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "STOCK",
+                "INDEX"
+              ],
+              "default": "STOCK"
+            }
+          },
+          {
+            "name": "tradeDate",
+            "in": "query",
+            "required": false,
+            "description": "交易日，缺省为北京时间今天。",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "起始分钟，缺省 09:31。",
+            "schema": {
+              "type": "string",
+              "default": "09:31"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "结束分钟，缺省 15:00。",
+            "schema": {
+              "type": "string",
+              "default": "15:00"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "按时间取最近的分钟数并按时间正序返回。",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 120,
+              "default": 60
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询结果。成功调用也可能没有数据，请检查 data.status 和 data.reason。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "description": "NQBoard 状态码，0 表示调用成功。"
+                    },
+                    "msg": {
+                      "type": "string",
+                      "description": "调用状态说明。"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "OK",
+                            "PARTIAL",
+                            "NO_DATA",
+                            "SOURCE_ERROR",
+                            "INVALID_RANGE"
+                          ],
+                          "description": "查询结果状态。"
+                        },
+                        "source": {
+                          "type": "string",
+                          "description": "实际查询的数据来源。"
+                        },
+                        "queriedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "工具查询时刻，含时区。"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": true
+                          },
+                          "description": "按工具返回可引用的行情、选股或公告记录。"
+                        },
+                        "truncated": {
+                          "type": "boolean",
+                          "description": "返回记录是否达到上限。"
+                        },
+                        "reason": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "缺数据、数据时效或来源异常说明。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "研究工具凭据缺失或错误。"
+          },
+          "404": {
+            "description": "研究工具未开启。"
+          }
+        }
+      }
+    },
+    "/research-tools/selection": {
+      "get": {
+        "operationId": "query_factor_selection",
+        "summary": "选股与申万行业排名",
+        "description": "查询已发布的 NQBoard 候选池和采集覆盖。指定证券时返回该股实际排名和入选状态，指定申万一级行业代码时附行业排名。",
+        "parameters": [
+          {
+            "name": "decisionDate",
+            "in": "query",
+            "required": false,
+            "description": "选股日 D，缺省为最近一次已发布选股。",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "symbol",
+            "in": "query",
+            "required": false,
+            "description": "证券代码，例如 600000.SH。查上证综指用 000001.SH 并指定 INDEX。",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sector",
+            "in": "query",
+            "required": false,
+            "description": "申万主行业代码，例如 801780.SI。",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询结果。成功调用也可能没有数据，请检查 data.status 和 data.reason。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "description": "NQBoard 状态码，0 表示调用成功。"
+                    },
+                    "msg": {
+                      "type": "string",
+                      "description": "调用状态说明。"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "OK",
+                            "PARTIAL",
+                            "NO_DATA",
+                            "SOURCE_ERROR",
+                            "INVALID_RANGE"
+                          ],
+                          "description": "查询结果状态。"
+                        },
+                        "source": {
+                          "type": "string",
+                          "description": "实际查询的数据来源。"
+                        },
+                        "queriedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "工具查询时刻，含时区。"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": true
+                          },
+                          "description": "按工具返回可引用的行情、选股或公告记录。"
+                        },
+                        "truncated": {
+                          "type": "boolean",
+                          "description": "返回记录是否达到上限。"
+                        },
+                        "reason": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "缺数据、数据时效或来源异常说明。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "研究工具凭据缺失或错误。"
+          },
+          "404": {
+            "description": "研究工具未开启。"
+          }
+        }
+      }
+    },
+    "/research-tools/notices": {
+      "get": {
+        "operationId": "query_factor_notices",
+        "summary": "已归档公告",
+        "description": "查询因子库已经采集的上市公司公告，返回标题、原文链接、披露时间和入库时间。未采集或权限不足可能造成缺口。",
+        "parameters": [
+          {
+            "name": "symbol",
+            "in": "query",
+            "required": true,
+            "description": "证券代码，例如 600000.SH。查上证综指用 000001.SH 并指定 INDEX。",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "startDate",
+            "in": "query",
+            "required": false,
+            "description": "起始日期含当天，缺省为结束日前 6 天。",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "required": false,
+            "description": "结束日期含当天，缺省为北京时间今天。最多 31 个自然日。",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询结果。成功调用也可能没有数据，请检查 data.status 和 data.reason。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "description": "NQBoard 状态码，0 表示调用成功。"
+                    },
+                    "msg": {
+                      "type": "string",
+                      "description": "调用状态说明。"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "OK",
+                            "PARTIAL",
+                            "NO_DATA",
+                            "SOURCE_ERROR",
+                            "INVALID_RANGE"
+                          ],
+                          "description": "查询结果状态。"
+                        },
+                        "source": {
+                          "type": "string",
+                          "description": "实际查询的数据来源。"
+                        },
+                        "queriedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "工具查询时刻，含时区。"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": true
+                          },
+                          "description": "按工具返回可引用的行情、选股或公告记录。"
+                        },
+                        "truncated": {
+                          "type": "boolean",
+                          "description": "返回记录是否达到上限。"
+                        },
+                        "reason": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "缺数据、数据时效或来源异常说明。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "研究工具凭据缺失或错误。"
+          },
+          "404": {
+            "description": "研究工具未开启。"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ResearchKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Factor-Research-Key",
+        "description": "只用于 NQBoard 研究工具的独立服务端凭据。"
+      }
+    }
+  }
+}

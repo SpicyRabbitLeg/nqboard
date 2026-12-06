@@ -14,6 +14,30 @@ spring:
     password: root
     url: jdbc:mysql://127.0.0.1:3306/nqboard?characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&useJDBCCompliantTimezoneShift=true&useLegacyDatetimeCode=false&serverTimezone=GMT%2B8&allowMultiQueries=true&nullCatalogMeansCurrent=true
 
+factor:
+  ingest:
+    enabled: ${FACTOR_INGEST_ENABLED:true}
+    tushare-token: ${TUSHARE_TOKEN:}
+  research:
+    enabled: ${FACTOR_RESEARCH_ENABLED:true}
+  research-tools:
+    enabled: ${FACTOR_RESEARCH_TOOLS_ENABLED:true}
+    key: ${FACTOR_RESEARCH_TOOL_KEY:nqboard-factor-biz}
+  intraday:
+    enabled: ${FACTOR_INTRADAY_ENABLED:true}
+  agent:
+    enabled: ${FACTOR_AGENT_ENABLED:true}
+    base-url: ${FACTOR_DIFY_BASE_URL:http://localhost/v1}
+    api-key: ${FACTOR_DIFY_API_KEY:}
+    expected-workflow-id: ${FACTOR_DIFY_WORKFLOW_ID:app-sS75yw6frwIuR2nzOxR1RrWU}
+    workflow-version: ${FACTOR_DIFY_WORKFLOW_VERSION:factor-review-v1}
+    prompt-version: ${FACTOR_DIFY_PROMPT_VERSION:factor-review-v1}
+    model-id: ${FACTOR_DIFY_MODEL_ID:gpt-4o-mini}
+    temperature: ${FACTOR_DIFY_TEMPERATURE:0.1}
+    request-timeout-seconds: ${FACTOR_DIFY_TIMEOUT_SECONDS:15}
+    review-ttl-seconds: ${FACTOR_DIFY_REVIEW_TTL_SECONDS:60}
+    max-attempts: ${FACTOR_DIFY_MAX_ATTEMPTS:2}
+
 # 本地文件系统
 file:
   local:

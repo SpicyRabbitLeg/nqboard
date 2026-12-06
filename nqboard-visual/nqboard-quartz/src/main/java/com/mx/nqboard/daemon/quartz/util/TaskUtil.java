@@ -18,6 +18,7 @@
 package com.mx.nqboard.daemon.quartz.util;
 
 import com.mx.nqboard.daemon.quartz.constants.NqBoardQuartzEnum;
+import com.mx.nqboard.daemon.quartz.task.FactorIngestTask;
 import com.mx.nqboard.daemon.quartz.config.NqBoardQuartzFactory;
 import com.mx.nqboard.daemon.quartz.entity.SysJob;
 import lombok.extern.slf4j.Slf4j;
@@ -71,7 +72,7 @@ public class TaskUtil {
 				// 将任务信息添加到任务信息中
 				jobDetail.getJobDataMap().put(NqBoardQuartzEnum.SCHEDULE_JOB_KEY.getType(), sysjob);
 				// 将cron表达式进行转换
-				CronScheduleBuilder cronScheduleBuilder = CronScheduleBuilder.cronSchedule(sysjob.getCronExpression());
+				CronScheduleBuilder cronScheduleBuilder = cronSchedule(sysjob);
 				cronScheduleBuilder = this.handleCronScheduleMisfirePolicy(sysjob, cronScheduleBuilder);
 				// 创建触发器并将cron表达式对象给塞入
 				trigger = TriggerBuilder.newTrigger()
@@ -82,7 +83,7 @@ public class TaskUtil {
 				scheduler.scheduleJob(jobDetail, trigger);
 			}
 			else {
-				CronScheduleBuilder cronScheduleBuilder = CronScheduleBuilder.cronSchedule(sysjob.getCronExpression());
+				CronScheduleBuilder cronScheduleBuilder = cronSchedule(sysjob);
 				cronScheduleBuilder = this.handleCronScheduleMisfirePolicy(sysjob, cronScheduleBuilder);
 				// 按照新的规则进行
 				trigger = trigger.getTriggerBuilder()
@@ -219,6 +220,14 @@ public class TaskUtil {
 	 * @param cronScheduleBuilder 原始Cron调度构建器
 	 * @return 处理后的Cron调度构建器
 	 */
+	private CronScheduleBuilder cronSchedule(SysJob job) {
+		CronScheduleBuilder schedule = CronScheduleBuilder.cronSchedule(job.getCronExpression());
+		if (FactorIngestTask.BEAN_NAME.equals(job.getClassName())) {
+			schedule.inTimeZone(java.util.TimeZone.getTimeZone(FactorIngestTask.ZONE));
+		}
+		return schedule;
+	}
+
 	private CronScheduleBuilder handleCronScheduleMisfirePolicy(SysJob sysJob,
 			CronScheduleBuilder cronScheduleBuilder) {
 		if (NqBoardQuartzEnum.MISFIRE_DEFAULT.getType().equals(sysJob.getMisfirePolicy())) {

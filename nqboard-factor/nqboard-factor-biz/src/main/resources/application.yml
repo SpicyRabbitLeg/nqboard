@@ -16,3 +16,27 @@ spring:
     import:
       - nacos:application-@profiles.active@.yml
       - nacos:${spring.application.name}-@profiles.active@.yml
+
+factor:
+  ingest:
+    enabled: ${FACTOR_INGEST_ENABLED:false}
+    tushare-token: ${TUSHARE_TOKEN:}
+  research:
+    enabled: ${FACTOR_RESEARCH_ENABLED:false}
+  research-tools:
+    enabled: ${FACTOR_RESEARCH_TOOLS_ENABLED:false}
+    key: ${FACTOR_RESEARCH_TOOL_KEY:}
+  intraday:
+    enabled: ${FACTOR_INTRADAY_ENABLED:false}
+  agent:
+    enabled: ${FACTOR_AGENT_ENABLED:false}
+    base-url: ${FACTOR_DIFY_BASE_URL:}
+    api-key: ${FACTOR_DIFY_API_KEY:}
+    expected-workflow-id: ${FACTOR_DIFY_WORKFLOW_ID:}
+    workflow-version: ${FACTOR_DIFY_WORKFLOW_VERSION:factor-review-v1}
+    prompt-version: ${FACTOR_DIFY_PROMPT_VERSION:factor-review-v1}
+    model-id: ${FACTOR_DIFY_MODEL_ID:gpt-4o-mini}
+    temperature: ${FACTOR_DIFY_TEMPERATURE:0.1}
+    request-timeout-seconds: ${FACTOR_DIFY_TIMEOUT_SECONDS:15}
+    review-ttl-seconds: ${FACTOR_DIFY_REVIEW_TTL_SECONDS:60}
+    max-attempts: ${FACTOR_DIFY_MAX_ATTEMPTS:2}

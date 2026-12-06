@@ -41,4 +41,6 @@ public interface ServiceNameConstants {
 	 * export模块
 	 */
 	String EXPORT_SERVICE = "nqboard-export-biz";
+
+	String FACTOR_SERVICE = "nqboard-factor-biz";
 }

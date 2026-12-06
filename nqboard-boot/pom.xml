@@ -36,24 +36,12 @@
 			<artifactId>nqboard-upms-biz</artifactId>
 			<version>${revision}</version>
 		</dependency>
-		<!--可选：代码生成模块 -->
-		<dependency>
-			<groupId>com.mx</groupId>
-			<artifactId>nqboard-codegen</artifactId>
-			<version>${revision}</version>
-		</dependency>
-		<!--可选：定时任务模块 -->
-		<dependency>
-			<groupId>com.mx</groupId>
-			<artifactId>nqboard-quartz</artifactId>
-			<version>${revision}</version>
-		</dependency>
 		<!-- 设备模块 -->
-		<dependency>
-			<groupId>com.mx</groupId>
-			<artifactId>nqboard-device-biz</artifactId>
-			<version>${revision}</version>
-		</dependency>
+<!--		<dependency>-->
+<!--			<groupId>com.mx</groupId>-->
+<!--			<artifactId>nqboard-device-biz</artifactId>-->
+<!--			<version>${revision}</version>-->
+<!--		</dependency>-->
 		<!-- 专家抽取模块 -->
 		<dependency>
 			<groupId>com.mx</groupId>
@@ -64,6 +52,18 @@
 		<dependency>
 			<groupId>com.mx</groupId>
 			<artifactId>nqboard-factor-biz</artifactId>
+			<version>${revision}</version>
+		</dependency>
+		<!--可选：代码生成模块 -->
+		<dependency>
+			<groupId>com.mx</groupId>
+			<artifactId>nqboard-codegen</artifactId>
+			<version>${revision}</version>
+		</dependency>
+		<!--可选：定时任务模块 -->
+		<dependency>
+			<groupId>com.mx</groupId>
+			<artifactId>nqboard-quartz</artifactId>
 			<version>${revision}</version>
 		</dependency>
 		<!--安全模块 -->

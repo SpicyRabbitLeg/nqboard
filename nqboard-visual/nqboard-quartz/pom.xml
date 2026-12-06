@@ -79,6 +79,10 @@
 			<groupId>com.mx</groupId>
 			<artifactId>nqboard-device-api</artifactId>
 		</dependency>
+		<dependency>
+			<groupId>com.mx</groupId>
+			<artifactId>nqboard-factor-api</artifactId>
+		</dependency>
 		<!-- 消息队列 -->
 		<dependency>
 			<groupId>com.mx</groupId>

@@ -295,6 +295,7 @@ mvn package -DskipTests -Ddocker.image.prefix=<image-prefix>
 5. 代码优雅简洁，可抽象工具方法则抽取；禁止冗余、重复逻辑。
 6. 不硬编码密钥/地址等配置；多线程/Redis/异步需说明线程安全与风险。
 7. 实体统一继承 `BaseEntity`；跨模块契约一律放 `-api`。
+8. 兼容团队现用的 IntelliJ IDEA，新增或重构 Java 类型时使用普通类，禁止使用 `record`。不可变对象可使用 Lombok `@Value`。替换既有类型时须保持接口 JSON 字段、校验和业务行为一致。项目继续使用 JDK 17。
 
 ### 编码前知识查阅（PKR，必须先查询再动手）
 

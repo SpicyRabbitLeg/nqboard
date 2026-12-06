@@ -15,6 +15,7 @@ COPY nqboard_device.sql /docker-entrypoint-initdb.d
 COPY nqboard_export.sql /docker-entrypoint-initdb.d
 
 COPY nqboard_factor.sql /docker-entrypoint-initdb.d
+COPY nqboard_factor_upms.sql /docker-entrypoint-initdb.d
 
 COPY nqboard_seata.sql /docker-entrypoint-initdb.d
 
